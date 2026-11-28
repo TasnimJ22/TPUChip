@@ -1,6 +1,6 @@
 ## How it works
 
-TinyTPU is a 3x3 output-stationary systolic array that multiplies two 3x3 matrices of signed 4-bit integers.
+TinyTPU is a 2x2 output-stationary systolic array that multiplies two 2x2 matrices of signed 4-bit integers.
 A values flow right and B values flow down through nine multiply-accumulate processing elements (PEs);
 each PE keeps its own 12-bit result C[i][j]. One shared output stage applies an optional ReLU, an arithmetic
 right shift and saturation, so each result leaves the chip as one byte and one run computes one small
