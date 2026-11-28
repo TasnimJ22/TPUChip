@@ -1,42 +1,57 @@
-![](../../workflows/gds/badge.svg) ![](../../workflows/docs/badge.svg) ![](../../workflows/test/badge.svg) ![](../../workflows/fpga/badge.svg)
+# TinyTPU – a systolic-array matrix multiplier on Tiny Tapeout
 
-# Tiny Tapeout Verilog Project Template
+**Team Latch Me If You Can** – Tasnim Jalel & Issra Issaoui
+PolyChips hackathon, EPFL, November 2026
 
-- [Read the documentation for project](docs/info.md)
+- [Project documentation (docs/info.md)](docs/info.md)
 
-## What is Tiny Tapeout?
+## What it is
 
-Tiny Tapeout is an educational project that aims to make it easier and cheaper than ever to get your digital and analog designs manufactured on a real chip.
+TinyTPU is a tiny version of the idea behind Google's TPU: a **2×2 systolic array**
+that computes **C = A × B** on signed INT4 matrices.
+Each processing element (PE) does one multiply-accumulate per clock cycle
+(`acc += a × b`). A values flow left → right, B values flow top → bottom, and each
+PE keeps its own result (output-stationary). A full multiply takes **3N−2 = 4 cycles**.
 
-To learn more and get started, visit https://tinytapeout.com.
+## Features
 
-## Set up your Verilog project
+- Signed **INT4** inputs, packed two values per byte
+- Wide accumulators (no overflow), one shared output stage
+- Optional **ReLU** on the output
+- v2: output **shift** (scaling) with **saturation** to 8 bits
+- v2: **accumulate mode** – add onto previous results, so larger matrices
+  can be computed tile by tile
 
-1. Add your Verilog files to the `src` folder.
-2. Edit the [info.yaml](info.yaml) and update information about your project, paying special attention to the `source_files` and `top_module` properties. If you are upgrading an existing Tiny Tapeout project, check out our [online info.yaml migration tool](https://tinytapeout.github.io/tt-yaml-upgrade-tool/).
-3. Edit [docs/info.md](docs/info.md) and add a description of your project.
-4. Adapt the testbench to your design. See [test/README.md](test/README.md) for more information.
+## Pinout
 
-The GitHub action will automatically build the ASIC files using [LibreLane](https://www.zerotoasiccourse.com/terminology/librelane/).
+| Pin | Direction | Function |
+|---|---|---|
+| `ui_in[7:0]` | in | data byte (two INT4 values, low nibble first) |
+| `uo_out[7:0]` | out | result byte |
+| `uio[0]` | in | valid |
+| `uio[2:1]` | in | command: 0 LOAD_A, 1 LOAD_B, 2 START, 3 READ |
+| `uio[3]` | in | ReLU enable |
+| `uio[5:4]` | in | shift amount (v2) |
+| `uio[6]` | in | accumulate (v2) |
+| `uio[7]` | out | done |
 
-## Enable GitHub actions to build the results page
+## How to use
 
-- [Enabling GitHub Pages](https://tinytapeout.com/faq/#my-github-action-is-failing-on-the-pages-part)
+1. LOAD_A: send 2 bytes (A, row-major), LOAD_B: send 2 bytes (B).
+2. START, then wait for `done` (`uio[7]` = 1).
+3. READ 4 times to get C[0][0], C[0][1], C[1][0], C[1][1].
 
-## Resources
+## Verification
 
-- [FAQ](https://tinytapeout.com/faq/)
-- [Digital design lessons](https://tinytapeout.com/digital_design/)
-- [Learn how semiconductors work](https://tinytapeout.com/siliwiz/)
-- [Join the community](https://tinytapeout.com/discord)
-- [Build your design locally](https://www.tinytapeout.com/guides/local-hardening/)
+- cocotb testbench against a NumPy reference model (`test/`):
+  identity, zeros, extreme values, mixed signs, 1000 random matrices,
+  weight reuse, reset mid-compute, accumulate sequences, XOR neural-network demo.
+- RTL and gate-level simulation pass; LibreLane hardening and precheck green.
 
-## What next?
+## Repository layout
 
-- [Submit your design to the next shuttle](https://app.tinytapeout.com/).
-- Edit [this README](README.md) and explain your design, how it works, and how to test it.
-- Share your project on your social network of choice:
-  - LinkedIn [#tinytapeout](https://www.linkedin.com/search/results/content/?keywords=%23tinytapeout) [@TinyTapeout](https://www.linkedin.com/company/100708654/)
-  - Mastodon [#tinytapeout](https://chaos.social/tags/tinytapeout) [@matthewvenn](https://chaos.social/@matthewvenn)
-  - X (formerly Twitter) [#tinytapeout](https://twitter.com/hashtag/tinytapeout) [@tinytapeout](https://twitter.com/tinytapeout)
-  - Bluesky [@tinytapeout.com](https://bsky.app/profile/tinytapeout.com)
+- `src/` – Verilog (`tpu_pe.v`, `tpu_core.v`, `project.v`)
+- `test/` – cocotb tests and reference model
+- `docs/info.md` – datasheet text
+- `info.yaml` – Tiny Tapeout project configuration
+
