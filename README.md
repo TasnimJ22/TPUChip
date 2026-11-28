@@ -1,1 +1,1 @@
-# TPUChip
+# TinyTPU
