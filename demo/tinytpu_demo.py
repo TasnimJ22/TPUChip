@@ -4,7 +4,7 @@
 # and checked against the simulated chip.
 from ttboard.demoboard import DemoBoard
 
-N = 3                                    # array size: must match project.v
+N = 2                                    # array size: must match project.v
 CMD_LOAD_A, CMD_LOAD_B, CMD_START, CMD_READ = 0, 1, 2, 3
 
 tt = DemoBoard.get()

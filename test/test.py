@@ -6,7 +6,7 @@ from cocotb.clock import Clock
 from cocotb.triggers import FallingEdge, ClockCycles
 from ref_model import tinytpu_ref
 
-N, DW = 3, 4                                   # must match project.v
+N, DW = 2, 4                                   # must match project.v
 LO, HI = -(1 << (DW - 1)), (1 << (DW - 1)) - 1 # INT4: -8..7
 CMD = {"LOAD_A": 0, "LOAD_B": 1, "START": 2, "READ": 3}
 N_RANDOM = int(os.environ.get("N_RANDOM", "1000"))

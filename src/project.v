@@ -17,7 +17,7 @@ module tt_um_latchme_tinytpu (
     wire       done;
     wire [7:0] data_out;
 
-    tpu_core #(.N(3), .DW(4)) core (
+    tpu_core #(.N(2), .DW(4)) core (
         .clk(clk), .rst_n(rst_n),
         .data_in(ui_in),
         .valid(uio_in[0]), .cmd(uio_in[2:1]),

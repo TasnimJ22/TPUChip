@@ -2,12 +2,12 @@
 project:
   title:        "TinyTPU"      
   author:       "Tasnim Jalel, Issra Issaoui"      
-  description:  "3x3 systolic-array matrix-multiply accelerator with on-chip ReLU and accumulate"      
+  description:  "2x2 systolic-array matrix-multiply accelerator with on-chip ReLU and accumulate"      
   language:     "Verilog" 
   clock_hz:     50000000      
 
   # A single tile is about 167x108 uM.
-  tiles: "1x2"         
+  tiles: "1x1"         
 
   # Top module name 
   top_module:  "tt_um_latchme_tinytpu"
